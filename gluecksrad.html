@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Glücksrad</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin-top: 40px;
+    background: #f5f5f5;
+  }
+
+  #container {
+    width: 400px;
+    margin: 0 auto;
+  }
+
+  #pointer {
+    width: 0;
+    height: 0;
+    border-left: 15px solid transparent;
+    border-right: 15px solid transparent;
+    border-bottom: 25px solid red;
+    margin: 0 auto;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 10;
+  }
+
+  #wheel {
+    width: 320px;
+    height: 320px;
+    margin: 0 auto;
+    transition: transform 4s ease-out;
+  }
+
+  #spinButton {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  #result {
+    margin-top: 15px;
+    font-size: 18px;
+    min-height: 24px;
+  }
+</style>
+</head>
+
+<body>
+<div id="container">
+  <h1>Glücksrad</h1>
+  <div id="pointer"></div>
+
+  <svg id="wheel" viewBox="0 0 100 100"></svg>
+
+  <button id="spinButton">Drehen</button>
+  <div id="result"></div>
+</div>
+
+<script>
+  const wheel = document.getElementById("wheel");
+  const resultDiv = document.getElementById("result");
+
+  const categories = [
+    { text: "🧠 Psychologie", color: "#8035B9" },
+    { text: "💰 Finanzkompetenz", color: "#DA006D" },
+    { text: "🧭 Alltagskompetenzen", color: "#C00000" },
+    { text: "🌍 Geografie", color: "#F6630D" },
+    { text: "🏛️ Geschichte", color: "#FFC114" },
+    { text: "🧍‍♂️ Personen", color: "#66CC00" },
+    { text: "📜 Literatur / Schreiben", color: "#008C3A" },
+    { text: "⚖️ Politik", color: "#004F8B" },
+    { text: "🪐 Astronomie", color: "#00A0D7" },
+    { text: "❓ Zusatzthema", color: "#8A2BE2" }
+  ];
+
+  const segmentAngle = 360 / categories.length;
+
+  function polarToCartesian(cx, cy, r, angle) {
+    const rad = (angle - 90) * Math.PI / 180;
+    return {
+      x: cx + r * Math.cos(rad),
+      y: cy + r * Math.sin(rad)
+    };
+  }
+
+  categories.forEach((cat, i) => {
+    const start = i * segmentAngle;
+    const end = start + segmentAngle;
+
+    const p1 = polarToCartesian(50, 50, 50, start);
+    const p2 = polarToCartesian(50, 50, 50, end);
+
+    const largeArc = segmentAngle > 180 ? 1 : 0;
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d",
+      `M50,50 L${p1.x},${p1.y} A50,50 0 ${largeArc} 1 ${p2.x},${p2.y} Z`
+    );
+    path.setAttribute("fill", cat.color);
+    wheel.appendChild(path);
+
+    const midAngle = start + segmentAngle / 2;
+    const textPos = polarToCartesian(50, 50, 30, midAngle);
+
+    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    text.setAttribute("x", textPos.x);
+    text.setAttribute("y", textPos.y);
+    text.setAttribute("text-anchor", "middle");
+    text.setAttribute("dominant-baseline", "middle");
+    text.setAttribute("font-size", "10");
+    text.textContent = cat.text.split(" ")[0];
+    wheel.appendChild(text);
+  });
+
+  let currentRotation = 0;
+
+  document.getElementById("spinButton").addEventListener("click", () => {
+    const index = Math.floor(Math.random() * categories.length);
+    const targetAngle = 360 - (index * segmentAngle + segmentAngle / 2);
+
+    const extraSpins = 5 * 360;
+    currentRotation = extraSpins + targetAngle;
+
+    wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+    setTimeout(() => {
+      resultDiv.textContent = "Ergebnis: " + categories[index].text;
+    }, 4000);
+  });
+</script>
+
+</body>
+</html>
